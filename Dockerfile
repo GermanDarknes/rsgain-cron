@@ -1,6 +1,6 @@
 FROM alpine:latest
 
-RUN apk add --no-cache rsgain flock
+RUN apk add --no-cache rsgain flock su-exec
 
 ENV CRON_SCHEDULE="0 10 * * *" \
     RSGAIN_ARGS="-S -m MAX" \

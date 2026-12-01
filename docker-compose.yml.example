@@ -6,6 +6,8 @@ services:
       - /share/Media/Musik:/music
       - /etc/localtime:/etc/localtime:ro
     environment:
+      - PUID=0
+      - PGID=100
       - CRON_SCHEDULE=0 4 * * *
       - RSGAIN_ARGS=-S -m 2
     restart: unless-stopped
