@@ -1,0 +1,11 @@
+services:
+  rsgain-cron:
+    image: ghcr.io/germandarknes/rsgain-cron:latest
+    container_name: rsgain-cron
+    volumes:
+      - /share/Media/Musik:/music
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - CRON_SCHEDULE=0 4 * * *
+      - RSGAIN_ARGS=-S -m 2
+    restart: unless-stopped
