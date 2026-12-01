@@ -2,7 +2,7 @@ image: docker:stable
 
 stages:
   - build
-  - push
+  - release
 
 services:
   - name: docker:dind
@@ -10,15 +10,14 @@ services:
 before_script:
   - echo -n $CI_JOB_TOKEN | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
 
-Build:
+build:
   stage: build
-  only:
-    - web
-    - master
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+      when: manual
   script:
-    # fetches the latest image to use as cache
     - docker pull $CI_REGISTRY_IMAGE:latest || true
-    # build image with all labels
     - >
       docker build
       --pull
@@ -30,19 +29,17 @@ Build:
       --label "org.opencontainers.image.version=$CI_COMMIT_REF_NAME"
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHA
       .
-    # Push it into the registry
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHA
 
-Push:
+release:
   variables:
     GIT_STRATEGY: none
-  stage: push
-  only:
-    - master
+  stage: release
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+      when: manual
   script:
-    # Pull current image
     - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHA
-    # Tag it "latest"
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    # Push it into the registry
     - docker push $CI_REGISTRY_IMAGE:latest
